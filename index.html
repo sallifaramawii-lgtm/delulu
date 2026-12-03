@@ -168,6 +168,7 @@ body.fin .slide>*:not(.wall){width:100%;max-width:524px;margin-inline:auto}
         <li><b>2. A 2026 photo calendar.</b> Our year, month by month, in collage form.</li>
       </ul>
       <p><b>Where:</b> The Aguza House. Our usual spot, you know the one 😉</p>
+      <p><b>Sleepover:</b> optional, but very encouraged. Staying? Pack your pajamas 🌙</p>
       <div class="spell"><p class="fine">The door camera only opens for witches. Say the password or you're not getting in:</p><p class="pw">"Double, double, glue and glitter, 2027 is gonna be better."</p><p class="fine">Yes, we're filming it. 🎥</p></div>
       <p>The date is still TBD. That's where you come in.</p>
     </section>
@@ -237,6 +238,12 @@ body.fin .slide>*:not(.wall){width:100%;max-width:524px;margin-inline:auto}
           <button class="chip" type="button" data-v="no" aria-pressed="true">Just me</button>
           <button class="chip" type="button" data-v="yes" aria-pressed="false">Bringing a girlfriend (girls only, it's a coven)</button>
         </div>
+        <label style="margin-top:6px">Staying over?</label>
+        <div class="chips" id="stay" style="margin-bottom:10px">
+          <button class="chip" type="button" data-v="yes" aria-pressed="false">Yes, packing my PJs</button>
+          <button class="chip" type="button" data-v="maybe" aria-pressed="false">Maybe</button>
+          <button class="chip" type="button" data-v="no" aria-pressed="false">Going home after</button>
+        </div>
         <div id="plusWrap" hidden><label for="plusName">Their name</label>
         <input type="text" id="plusName" placeholder="The +1"></div>
       </div>
@@ -274,7 +281,7 @@ const $=s=>document.querySelector(s);
 const slides=[...document.querySelectorAll(".slide")];
 const bars=$("#bars");bars.innerHTML=slides.map(()=>"<i><b></b></i>").join("");
 let cur=0,started=false,muted=false;
-const st={board:"",dates:[],colors:[],plus:"no"};
+const st={board:"",dates:[],colors:[],plus:"no",stay:""};
 
 const DAYS=[["Sat",12],["Sun",13],["Mon",14],["Tue",15],["Wed",16],["Thu",17],["Fri",18],["Sat",19],["Sun",20]];
 $("#days").innerHTML=DAYS.map(([d,n])=>`<button class="day" type="button" data-v="${n}" aria-pressed="false"><small>${d}</small><big>${n}</big><small>Dec</small></button>`).join("");
@@ -283,7 +290,7 @@ $("#colors").innerHTML=COLS.map(([n,c])=>`<button class="chip" type="button" dat
 
 function single(box,key){box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(key==="plus")$("#plusWrap").hidden=st.plus!=="yes";});}
 function multi(box,key){box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v,on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);st[key]=on?[...st[key],v]:st[key].filter(x=>x!==v);});}
-single($("#board"),"board");single($("#plus"),"plus");multi($("#days"),"dates");multi($("#colors"),"colors");
+single($("#board"),"board");single($("#stay"),"stay");single($("#plus"),"plus");multi($("#days"),"dates");multi($("#colors"),"colors");
 
 /* ---------- music: a different loop per slide ---------- */
 let ac,master,filt,tick=null,step=0;
@@ -363,12 +370,13 @@ addEventListener("keydown",e=>{if(e.target.matches("input,textarea"))return;if(e
 /* ---------- saving ---------- */
 let db=null,uid=null,saved=false,all=[];
 const val=r=>r==null?null:(typeof r.data==="function"?r.data():(r.data!==undefined?r.data:r));
-function answers(){return{name:$("#name").value.trim(),board:st.board,dates:st.dates.map(Number).sort((a,b)=>a-b),colors:st.colors,colorNote:$("#colorNote").value.trim(),top:$("#top").value.trim(),song:$("#song").value.trim(),plus:st.plus,plusName:st.plus==="yes"?$("#plusName").value.trim():"",at:Date.now()};}
+function answers(){return{name:$("#name").value.trim(),board:st.board,dates:st.dates.map(Number).sort((a,b)=>a-b),colors:st.colors,colorNote:$("#colorNote").value.trim(),top:$("#top").value.trim(),song:$("#song").value.trim(),plus:st.plus,plusName:st.plus==="yes"?$("#plusName").value.trim():"",stay:st.stay,at:Date.now()};}
 function summary(a){const L=["Delulu Til It's Trulu: my answers",
   "Name: "+a.name,"Vision board: "+(a.board||"no preference"),
   "Dates I can do: "+(a.dates.length?a.dates.map(d=>d+" Dec").join(", "):"none picked"),
   "Colours: "+(a.colors.join(", ")||"surprise me")+(a.colorNote?" ("+a.colorNote+")":""),
   "Top of my Wrapped: "+(a.top||"-"),"My song: "+(a.song||"-"),
+  "Staying over: "+({yes:"yes",maybe:"maybe",no:"no"}[a.stay]||"not sure yet"),
   "+1: "+(a.plus==="yes"?"yes"+(a.plusName?" ("+a.plusName+")":""):"no")];return L.join("\n");}
 function tally(){
   const box=$("#tally");box.textContent="";if(!all.length)return;
@@ -394,7 +402,7 @@ $("#edit").onclick=()=>{saved=false;$("#form").style.display="";$("#done").class
 
 function restore(a){if(!a)return;
   $("#name").value=a.name||"";$("#colorNote").value=a.colorNote||"";$("#top").value=a.top||"";$("#song").value=a.song||"";$("#plusName").value=a.plusName||"";
-  st.board=a.board||"";st.dates=(a.dates||[]).map(String);st.colors=a.colors||[];st.plus=a.plus||"no";
+  st.board=a.board||"";st.dates=(a.dates||[]).map(String);st.colors=a.colors||[];st.plus=a.plus||"no";st.stay=a.stay||"";document.querySelectorAll("#stay button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st.stay));
   document.querySelectorAll("#board button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st.board));
   document.querySelectorAll("#days button").forEach(b=>b.setAttribute("aria-pressed",st.dates.includes(b.dataset.v)));
   document.querySelectorAll("#colors button").forEach(b=>b.setAttribute("aria-pressed",st.colors.includes(b.dataset.v)));
