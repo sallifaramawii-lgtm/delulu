@@ -276,7 +276,7 @@ const bars=$("#bars");bars.innerHTML=slides.map(()=>"<i><b></b></i>").join("");
 let cur=0,started=false,muted=false;
 const st={board:"",dates:[],colors:[],plus:"no"};
 
-const DAYS=[["Mon",14],["Tue",15],["Wed",16],["Thu",17],["Fri",18],["Sat",19],["Sun",20]];
+const DAYS=[["Sat",12],["Sun",13],["Mon",14],["Tue",15],["Wed",16],["Thu",17],["Fri",18],["Sat",19],["Sun",20]];
 $("#days").innerHTML=DAYS.map(([d,n])=>`<button class="day" type="button" data-v="${n}" aria-pressed="false"><small>${d}</small><big>${n}</big><small>Dec</small></button>`).join("");
 const COLS=[["Hot pink","#ff2e93"],["Baby pink","#ffc4dd"],["Lilac","#c9a7ff"],["Red","#e5262b"],["Gold","#e8b923"],["Silver","#c8ccd2"],["Baby blue","#a9d6ff"],["Sage","#a7c4a0"],["Black","#111"],["Chrome","#e9eef3"],["Rainbow everything","linear-gradient(90deg,red,orange,yellow,green,blue,violet)"]];
 $("#colors").innerHTML=COLS.map(([n,c])=>`<button class="chip" type="button" data-v="${n}" aria-pressed="false"><span class="sw" style="background:${c}"></span>${n}</button>`).join("");
